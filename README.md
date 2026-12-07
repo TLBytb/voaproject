@@ -72,10 +72,19 @@ icône sur l'écran d'accueil, et fonctionne hors connexion.
 > un onglet Safari ne suffit pas. L'application rappelle d'elle-même cette procédure
 > tant qu'elle n'a pas été ajoutée à l'écran d'accueil.
 
-### Sur Android / Chrome
+### Sur Chrome (Android, Windows, macOS, Linux)
 
 La bannière **« Installer l'application »** s'affiche automatiquement dans le calendrier ;
-il suffit de toucher **Installer**.
+il suffit de toucher **Installer**. Chrome propose aussi l'installation de son côté :
+**icône d'installation dans la barre d'adresse** ou menu **⋮ → Installer l'application**.
+
+L'application s'ouvre alors dans sa **propre fenêtre**, sans barre d'adresse, et rejoint
+la liste des applications de Chrome (`chrome://apps`). Sur Android, elle rejoint le menu
+des applications et peut être placée sur l'écran d'accueil.
+
+> **Chrome sur iPhone** : tous les navigateurs iOS reposent sur le moteur de Safari et
+> n'exposent aucune invite automatique. La bannière **iOS** ci-dessus s'y affiche donc
+> aussi, et la procédure est la même (Partager → Ajouter à l'écran d'accueil).
 
 ### ⚠️ Stockage sur iPhone
 
