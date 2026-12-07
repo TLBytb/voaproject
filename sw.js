@@ -1,4 +1,6 @@
-/* Service worker — coquille de l'application, mise en cache « cache-first ».
+/* Service worker — coquille de l'application.
+   Navigation : réseau d'abord (mises à jour), repli sur le cache hors connexion.
+   Autres fichiers : cache d'abord, rafraîchi en arrière-plan.
    Les données de l'utilisateur vivent dans localStorage : rien à synchroniser ici. */
 
 var VERSION = 'voa-shell-v2';
