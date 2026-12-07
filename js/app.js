@@ -535,12 +535,33 @@
 
   /* ------------------------------------------------------------- bandeau */
 
+  /* Sur iOS il n'existe aucun équivalent de beforeinstallprompt : l'installation
+     se fait depuis le menu de partage de Safari. Tant que l'app n'est pas ajoutée
+     à l'écran d'accueil, on rappelle la procédure. */
+  function isIOS() {
+    return /iP(hone|ad|od)/.test(navigator.userAgent) ||
+           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isStandalone() {
+    if (navigator.standalone === true) return true;
+    return !!(window.matchMedia &&
+              window.matchMedia('(display-mode: standalone)').matches);
+  }
+
   function installBannerHTML() {
-    if (!deferredInstall) return '';
-    return '<div class="install-banner"><span class="grow">' +
-      '<b>Installer l’application</b><br>Ajoutez le planning à votre écran d’accueil pour l’utiliser hors connexion.' +
-      '</span><button class="btn sm primary" data-act="install">Installer</button>' +
-      '<button class="iconbtn" data-act="dismissInstall">×</button></div>';
+    if (deferredInstall) {
+      return '<div class="install-banner"><span class="grow">' +
+        '<b>Installer l’application</b><br>Ajoutez le planning à votre écran d’accueil pour l’utiliser hors connexion.' +
+        '</span><button class="btn sm primary" data-act="install">Installer</button>' +
+        '<button class="iconbtn" data-act="dismissInstall" aria-label="Masquer">×</button></div>';
+    }
+    if (isIOS() && !isStandalone() && !S.prefs().installDismissed) {
+      return '<div class="install-banner"><span class="grow">' +
+        '<b>Installer sur iPhone</b><br>' +
+        'Touchez <b>Partager</b> ⬆ puis <b>Ajouter à l’écran d’accueil</b>.' +
+        '</span><button class="iconbtn" data-act="dismissInstall" aria-label="Masquer">×</button></div>';
+    }
+    return '';
   }
 
   /* -------------------------------------------------------------- modale */
@@ -1021,6 +1042,10 @@
         break;
 
       case 'dismissInstall':
+        // Sur iOS il n'y a pas d'invite système : la fermeture est donc
+        // mémorisée pour ne pas reposer la question à chaque visite.
+        // Sur Android, on se contente de masquer pour cette session.
+        if (!deferredInstall) S.setPref('installDismissed', true);
         deferredInstall = null;
         render();
         break;

@@ -32,7 +32,11 @@
 
     var f = document.createElement('iframe');
     f.title = 'Planning';
-    f.src = '../index.html';
+    /* Page à mesurer : index.html par défaut, ou une variante (?page=…). */
+    var page = '../index.html';
+    var pq = (location.search || '').match(/[?&]page=([\w.-]+)/);
+    if (pq) page = pq[1];
+    f.src = page;
     document.getElementById('host').appendChild(f);
 
     /* Chrome headless fige les animations CSS : la capture serait prise
@@ -44,7 +48,12 @@
         st.textContent = '*{animation:none!important;transition:none!important}';
         d.head.appendChild(st);
         var b = d.querySelector('.install-banner');
-        if (b && b.parentNode) b.parentNode.removeChild(b);
+        // On ne masque que la bannière Android (beforeinstallprompt), dont
+        // l'apparition est aléatoire. Celle d'iOS, affichée en permanence,
+        // reste en place pour être mesurée.
+        if (b && b.querySelector('[data-act="install"]') && b.parentNode) {
+          b.parentNode.removeChild(b);
+        }
       } catch (e) { }
     });
   </script>
@@ -121,6 +130,12 @@
       var subText = sub ? sub.textContent : '';
       L(!!sub && subText.length > 0, 'Application montee dans l iframe',
         subText || 'entete vide');
+
+      /* Diagnostique la banniere d'installation (Android ou iOS). */
+      var banner = d.querySelector('.install-banner');
+      L(true, 'Banniere d installation',
+        banner ? 'presente : ' + (banner.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70)
+               : 'absente');
 
       /* Les erreurs JS de la page hôte ne doivent pas non plus exister. */
       var errs = window.__errs || [];

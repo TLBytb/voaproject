@@ -51,6 +51,37 @@ Soit, sur 35 jours et par équipe : **7 matins, 7 après-midi, 7 nuits, 14 repos
 | **Clair — 420 px** | **Sombre — 420 px** |
 | ![Version claire — bureau](tests/shots/clair-bureau.png) | ![Version sombre — bureau](tests/shots/sombre-bureau.png) |
 | **Clair — bureau** | **Sombre — bureau** |
+| ![Bannière d'installation sur iPhone](tests/shots/iphone.png) | |
+
+---
+
+## Installer l'application
+
+### Sur iPhone / iPad — sans App Store
+
+iOS n'autorise pas l'installation d'un site depuis n'importe quel navigateur : elle passe
+par le menu de partage de **Safari**. L'application s'ouvre alors en plein écran, avec son
+icône sur l'écran d'accueil, et fonctionne hors connexion.
+
+1. Ouvrir **Safari** et se rendre sur l'adresse HTTPS de l'application.
+2. Toucher le bouton **Partager** (carré avec la flèche vers le haut).
+3. Choisir **« Ajouter à l'écran d'accueil »** (défiler la liste si nécessaire).
+4. Conserver le nom **Planning VOA** → **Ajouter**.
+
+> **iOS 16.4 minimum** pour les notifications, et l'application doit être installée :
+> un onglet Safari ne suffit pas. L'application rappelle d'elle-même cette procédure
+> tant qu'elle n'a pas été ajoutée à l'écran d'accueil.
+
+### Sur Android / Chrome
+
+La bannière **« Installer l'application »** s'affiche automatiquement dans le calendrier ;
+il suffit de toucher **Installer**.
+
+### ⚠️ Stockage sur iPhone
+
+Safari peut vider le stockage local d'une application web installée après environ
+**7 jours sans utilisation**. Exportez régulièrement la sauvegarde JSON
+(**Réglages → Sauvegarder**) puis réimportez-la si besoin (**Réglages → Restaurer**).
 
 ---
 
@@ -75,6 +106,8 @@ start http://localhost:8765/
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
 
 # Interface complète dans Chrome headless (13 ressources, 420 px, 1160 px, 67 assertions)
+# La bannière iOS se teste avec un user-agent iPhone :
+#   mobile.html?theme=light&page=shot-light.html
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-smoke.ps1
 
 # Captures d'écran (clair/sombre × mobile/bureau)
@@ -88,7 +121,7 @@ Résultat de référence :
 | Moteur de rotation | **21/21** — photo de décembre 2026, 2020→2040 (7 671 jours), bissextiles, frontières d'année, corrections |
 | Ressources PWA (HTTP 200) | **13/13** |
 | Rendu de `index.html` | conforme |
-| Mobile 420 px | **9/9** — aucun débordement horizontal, 7 jours, 155 bandes |
+| Mobile 420 px | **10/10** — aucun débordement horizontal, 7 jours, 155 bandes, bannière iOS |
 | Bureau 1160 px | **16/16** — conteneur cadré à 820 px, grille contenue |
 | Parcours interface | **67/67** — 5 mois consécutifs UI ↔ moteur, 31 déc. → 1 janv., événements, congés, notes, corrections |
 
