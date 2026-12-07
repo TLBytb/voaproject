@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planning Verrerie d'Albi</title>
+  <meta name="description" content="Planning d'équipe de la Verrerie d'Albi : roulement M/A/N/repos, événements personnels, congés et notes. Fonctionne hors connexion.">
+  <meta name="color-scheme" content="light dark">
+
+  <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161A" media="(prefers-color-scheme: dark)">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Planning VOA">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <div class="brand-title">Planning Verrerie d'Albi</div>
+        <div class="brand-sub" id="brand-sub"></div>
+      </div>
+    </div>
+    <button class="iconbtn" data-act="view" data-view="settings" aria-label="Réglages" title="Réglages">⚙</button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="tabbar" aria-label="Navigation principale">
+    <div class="tabbar-inner">
+      <button class="tab active" data-act="view" data-view="calendar" aria-label="Calendrier">
+        <span class="ico" aria-hidden="true">📅</span><span>Calendrier</span>
+      </button>
+      <button class="tab" data-act="view" data-view="journal" aria-label="Quotidien">
+        <span class="ico" aria-hidden="true">📓</span><span>Quotidien</span>
+      </button>
+      <button class="tab" data-act="view" data-view="agenda" aria-label="Réunions et formations">
+        <span class="ico" aria-hidden="true">📋</span><span>Agenda</span>
+      </button>
+      <button class="tab" data-act="view" data-view="leaves" aria-label="Congés">
+        <span class="ico" aria-hidden="true">🌴</span><span>Congés</span>
+      </button>
+      <button class="tab" data-act="view" data-view="notes" aria-label="Notes">
+        <span class="ico" aria-hidden="true">📝</span><span>Notes</span>
+      </button>
+    </div>
+  </nav>
+
+  </div><!-- /#app -->
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+
+  <noscript>
+    <div style="padding:24px;font-family:system-ui,sans-serif">
+      Cette application nécessite JavaScript pour fonctionner.
+    </div>
+  </noscript>
+
+  <script src="js/rotation.js"></script>
+  <script src="js/holidays.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

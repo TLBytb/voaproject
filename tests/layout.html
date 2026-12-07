@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Mesure de la mise en page (bureau)</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #6b6f76; }
+    #host { width: 1160px; height: 880px; overflow: hidden; }
+    #host iframe { display: block; border: 0; width: 1160px; height: 880px; }
+    #out { display: none; }
+  </style>
+</head>
+<body>
+  <div id="host"></div>
+  <pre id="out">en attente</pre>
+  <script>
+    window.__errs = [];
+    window.onerror = function (m, s, l, c) { window.__errs.push(m + ' @' + l + ':' + c); };
+
+    var theme = 'dark';
+    var q = (location.search || '').match(/[?&]theme=(\w+)/);
+    if (q && (q[1] === 'light' || q[1] === 'dark')) theme = q[1];
+    try {
+      localStorage.setItem('voa-planning-v1',
+        JSON.stringify({ version: 1, prefs: { theme: theme } }));
+    } catch (e) {}
+
+    var f = document.createElement('iframe');
+    document.getElementById('host').appendChild(f);
+    f.src = '../index.html';
+
+    window.addEventListener('load', function () {
+      setTimeout(collect, 1800);
+    });
+    setTimeout(function () { if (!window.__done) collect(); }, 6000);
+
+    function collect() {
+      if (window.__done) return;
+      window.__done = true;
+      var lines = [];
+      var fails = 0;
+      var oks = 0;
+
+      function L(ok, label, detail) {
+        lines.push((ok ? '[OK]   ' : '[FAIL] ') + label + (detail ? '  -- ' + detail : ''));
+        if (ok) oks++; else fails++;
+      }
+
+      var d, w;
+      try {
+        d = f.contentDocument;
+        w = f.contentWindow;
+      } catch (e) {
+        lines.push('[FAIL] iframe illisible : ' + e.message);
+        d = null;
+      }
+
+      if (!d || !d.getElementById('view')) {
+        L(false, 'Application rendue dans l iframe', 'vue absente');
+      } else {
+        function box(sel) {
+          var e = d.querySelector(sel);
+          if (!e) return null;
+          var r = e.getBoundingClientRect();
+          return {
+            l: Math.round(r.left), r: Math.round(r.right),
+            t: Math.round(r.top), b: Math.round(r.bottom),
+            w: Math.round(r.width), h: Math.round(r.height)
+          };
+        }
+        function s(b) { return b ? b.l + '..' + b.r + ' x ' + b.t + '..' + b.b + ' (' + b.w + 'x' + b.h + ')' : 'absent'; }
+
+        var vp = w.innerWidth;
+        L(vp >= 1100, 'Fenetre de mesure', vp + ' px');
+
+        var app = box('#app');
+        L(!!app && app.r - app.l <= 820, 'Conteneur #app cadre a 820 px', s(app));
+
+        var view = box('#view');
+        L(!!app && !!view && view.l >= app.l - 1 && view.r <= app.r + 1,
+          'La vue reste dans #app', s(view));
+
+        var grid = box('.grid');
+        L(!!grid && grid.r <= (app ? app.r : 1160) + 1 && grid.l >= (app ? app.l : 0) - 1,
+          'Grille dans les limites', s(grid));
+        L(!!grid && grid.r <= vp, 'Grille dans le viewport', grid ? grid.r + ' <= ' + vp : '');
+
+        var dow = box('.dow');
+        L(!!dow && !!grid && Math.abs(dow.l - grid.l) < 3 && Math.abs(dow.r - grid.r) < 3,
+          'Jours de la semaine alignes sur la grille',
+          s(dow) + ' / ' + s(grid));
+
+        var cells = d.querySelectorAll('.grid .cell');
+        L(cells.length > 0 && cells.length % 7 === 0,
+          'Nombre de cases multiple de 7', cells.length + '');
+
+        var stripes = d.querySelectorAll('.grid .stripes .s');
+        L(stripes.length === 155, 'Cinq bandes par jour', stripes.length + '/155');
+
+        /* La derniere rangee ne doit pas deborder du bas de la grille. */
+        if (cells.length) {
+          var last = cells[cells.length - 1].getBoundingClientRect();
+          L(Math.round(last.bottom) <= grid.b + 1,
+            'Derniere rangee contenue par la grille',
+            Math.round(last.bottom) + ' <= ' + grid.b);
+          var first = cells[0].getBoundingClientRect();
+          L(Math.round(first.top) >= grid.t - 1,
+            'Premiere rangee contenue par la grille',
+            Math.round(first.top) + ' >= ' + grid.t);
+          var slack = grid.b - Math.round(last.bottom);
+          L(slack <= 12, 'Pas de vide inutile en bas de la grille', slack + ' px');
+        }
+
+        var legend = box('.legend');
+        var legAll = d.querySelectorAll('.legend');
+        var legPos = [];
+        for (var li = 0; li < legAll.length; li++) {
+          var lr = legAll[li].getBoundingClientRect();
+          legPos.push(Math.round(lr.top) + '..' + Math.round(lr.bottom));
+        }
+        /* La legende decoupe les couleurs : elle doit toucher la grille,
+           soit juste au-dessus (entre la barre des equipes et les jours),
+           soit juste en dessous. */
+        L(!!legend && !!grid &&
+           ((legend.b <= grid.t + 1 && legend.b >= grid.t - 60) ||
+            (legend.t >= grid.b - 1 && legend.t <= grid.b + 60)),
+          'Legende adjacente a la grille',
+          s(legend) + ' / grille ' + s(grid) + ' / ' + legAll.length + ' legende(s) ' + legPos.join(', '));
+
+        var seg = box('.seg');
+        L(!!seg && seg.r <= vp, 'Boutons Mois / Semaine / Jour visibles', s(seg));
+
+        var bar = box('.teambar');
+        L(!!bar, 'Barre des equipes presente', s(bar));
+
+        /* Aucun element ne doit sortir horizontalement de la fenetre. */
+        var all = d.querySelectorAll('#view *');
+        var off = [];
+        for (var i = 0; i < all.length; i++) {
+          var e = all[i];
+          var rr = e.getBoundingClientRect();
+          if (rr.width === 0 || rr.height === 0) continue;
+          var st = w.getComputedStyle(e);
+          if (st.position === 'fixed') continue;
+          /* ignorer les conteneurs defilants horizontalement */
+          var p = e.parentElement, scrollable = false;
+          while (p && p !== d.body) {
+            var ps = w.getComputedStyle(p);
+            if (ps.overflowX === 'auto' || ps.overflowX === 'scroll') { scrollable = true; break; }
+            p = p.parentElement;
+          }
+          if (scrollable) continue;
+          if (rr.left < -1 || rr.right > vp + 1) {
+            off.push((e.className || e.tagName) + ':' + Math.round(rr.left) + '-' + Math.round(rr.right));
+          }
+        }
+        L(off.length === 0, 'Aucun debordement horizontal en 1160 px',
+          off.length ? off.slice(0, 5).join(' | ') : '1160/1160 px');
+      }
+
+      var errs = window.__errs || [];
+      L(errs.length === 0, 'Aucune erreur JS', errs.join(' | '));
+
+      lines.push('');
+      lines.push((oks + fails) + ' mesures, ' + oks + ' reussies, ' + fails + ' en echec');
+      document.getElementById('out').textContent = lines.join('\n');
+    }
+  </script>
+</body>
+</html>

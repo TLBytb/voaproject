@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification viewport 420 px</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #6b6f76; }
+    #host { width: 420px; height: 900px; overflow: hidden; background: #fff; }
+    iframe { display: block; width: 420px; height: 900px; border: 0; }
+    #out { display: none; font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <!-- Chrome refuse une fenêtre de moins de ~500 px : on reproduit donc un
+       vrai téléphone de 420 px dans un iframe et on mesure à l'intérieur. -->
+  <div id="host"></div>
+  <pre id="out"></pre>
+
+  <script>
+    window.__errs = [];
+    window.onerror = function (m, s, l) {
+      window.__errs.push(String(m) + ' @' + String(s) + ':' + String(l));
+      return false;
+    };
+
+    /* Le thème doit être posé avant le chargement de l'application. */
+    var pref = { version: 1, prefs: { theme: 'light', team: 0, mode: 'month' } };
+    var m = location.search.match(/theme=(light|dark)/);
+    if (m) pref.prefs.theme = m[1];
+    try { localStorage.setItem('voa-planning-v1', JSON.stringify(pref)); } catch (e) { }
+
+    var f = document.createElement('iframe');
+    f.title = 'Planning';
+    f.src = '../index.html';
+    document.getElementById('host').appendChild(f);
+
+    /* Chrome headless fige les animations CSS : la capture serait prise
+       pendant l'apparition des cases et le calendrier resterait vide. */
+    f.addEventListener('load', function () {
+      try {
+        var d = f.contentDocument;
+        var st = d.createElement('style');
+        st.textContent = '*{animation:none!important;transition:none!important}';
+        d.head.appendChild(st);
+        var b = d.querySelector('.install-banner');
+        if (b && b.parentNode) b.parentNode.removeChild(b);
+      } catch (e) { }
+    });
+  </script>
+
+  <script>
+    function collect() {
+      var out = [];
+      function L(pass, name, info) {
+        out.push((pass ? '[OK]   ' : '[FAIL] ') + name +
+          (info !== undefined && info !== null && info !== '' ? '  -- ' + info : ''));
+      }
+
+      var w = f.contentWindow, d = f.contentDocument;
+      if (!w || !d) { L(false, 'iframe accessible'); return out.join('\n'); }
+
+      var vw = d.documentElement.clientWidth;
+      var sw = d.documentElement.scrollWidth;
+      L(vw === 420, 'Viewport mobile de 420 px', vw + ' px (scroll=' + sw + ')');
+
+      var bad = [];
+      if (sw > vw + 1) {
+        var els = d.querySelectorAll('#view *');
+        for (var i = 0; i < els.length && bad.length < 6; i++) {
+          var el = els[i];
+          var r = el.getBoundingClientRect();
+          if (r.right <= vw + 1 || r.width <= 0) continue;
+          var p = el.parentElement, inScroller = false;
+          while (p && p !== d.body) {
+            var ov = w.getComputedStyle(p).overflowX;
+            if (ov === 'auto' || ov === 'scroll') { inScroller = true; break; }
+            p = p.parentElement;
+          }
+          if (!inScroller) {
+            bad.push(el.tagName.toLowerCase() + '.' + (el.className || '-') +
+                     ' (' + Math.round(r.right) + ')');
+          }
+        }
+      }
+      L(sw <= vw + 1, 'Aucun debordement horizontal a 420 px',
+         sw <= vw + 1 ? sw + '/' + vw + ' px' : sw + ' -> ' + bad.join(', '));
+
+      /* Les 7 jours de la semaine doivent être visibles. */
+      var dows = d.querySelectorAll('.dow div');
+      var lastDow = dows.length ? dows[dows.length - 1].getBoundingClientRect().right : 0;
+      L(dows.length === 7 && lastDow <= vw + 1, 'Les 7 jours de la semaine tiennent',
+         dows.length + ' jours, dernier a ' + Math.round(lastDow) + ' px');
+
+      /* Le segmented control (Mois / Semaine / Jour) doit être entier. */
+      var segs = d.querySelectorAll('.seg button');
+      var lastSeg = segs.length ? segs[segs.length - 1].getBoundingClientRect().right : 0;
+      L(segs.length === 3 && lastSeg <= vw + 1, 'Mois / Semaine / Jour entierement visible',
+         segs.length + ' boutons, dernier a ' + Math.round(lastSeg) + ' px');
+
+      /* Le calendrier : 7 colonnes, la dernière case ne doit pas être coupée. */
+      var cells = d.querySelectorAll('.cell:not(.out)');
+      var grid = d.querySelector('.grid');
+      var gridR = grid ? grid.getBoundingClientRect() : { right: 0 };
+      L(gridR.right <= vw + 1 && gridR.width > 0,
+         'Grille du calendrier entierement visible',
+         Math.round(gridR.width) + ' px, droite a ' + Math.round(gridR.right) + ' px / ' +
+         cells.length + ' cases');
+
+      /* Chaque jour doit afficher les 5 bandes de poste. */
+      var striped = d.querySelectorAll('.cell:not(.out) .stripes .s').length;
+      L(striped === cells.length * 5, 'Cinq bandes par jour a 420 px',
+         striped + '/' + (cells.length * 5));
+
+      /* La barre d'equipes est un conteneur defilant : autorise, mais elle
+         ne doit pas faire depasser la page. */
+      L(sw <= vw + 1, 'Barre des equipes sans effet sur la largeur de page');
+
+      /* L'application doit être réellement montée dans l'iframe. */
+      var sub = d.getElementById('brand-sub');
+      var subText = sub ? sub.textContent : '';
+      L(!!sub && subText.length > 0, 'Application montee dans l iframe',
+        subText || 'entete vide');
+
+      /* Les erreurs JS de la page hôte ne doivent pas non plus exister. */
+      var errs = window.__errs || [];
+      L(errs.length === 0, 'Aucune erreur JS sur la page de mesure', errs.join(' | '));
+
+      return out.join('\n');
+    }
+
+    function finish() {
+      var report;
+      try { report = collect(); }
+      catch (e) { report = '[FAIL] mesure interrompue -- ' + (e && e.message || e); }
+
+      var pass = 0, fail = 0;
+      var lines = report.split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].indexOf('[OK]') === 0) pass++; else if (lines[i]) fail++;
+      }
+      var summary = pass + '/' + (pass + fail) + ' reussis';
+      var pre = document.getElementById('out');
+      pre.textContent = report + '\n\n' + summary;
+      document.title = (fail === 0 ? 'VP OK ' : 'VP KO ') + summary;
+      document.documentElement.setAttribute('data-vp', fail === 0 ? 'done' : 'failed');
+    }
+
+    window.addEventListener('load', function () {
+      setTimeout(finish, 1800);
+    });
+  </script>
+</body>
+</html>

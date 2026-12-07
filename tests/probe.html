@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Sonde d'opacité des captures</title>
+  <style>
+    html, body { margin: 0; background: #6b6f76; }
+    #host { width: 1160px; height: 880px; overflow: hidden; }
+    iframe { display: block; border: 0; width: 1160px; height: 880px; }
+    #out { display: none; }
+  </style>
+</head>
+<body>
+  <div id="host"></div>
+  <pre id="out">en attente</pre>
+  <script>
+    window.__errs = [];
+    window.onerror = function (m, s, l) { window.__errs.push(m + ' @' + l); };
+
+    /* Page réellement utilisée pour les captures. */
+    var page = 'shot-light.html';
+    var q = (location.search || '').match(/[?&]page=([\w.-]+)/);
+    if (q) page = q[1];
+
+    var f = document.createElement('iframe');
+    document.getElementById('host').appendChild(f);
+    f.src = page;
+
+    window.addEventListener('load', function () { setTimeout(collect, 1500); });
+    setTimeout(function () { if (!window.__done) collect(); }, 6000);
+
+    function collect() {
+      if (window.__done) return;
+      window.__done = true;
+      var out = [], fails = 0, oks = 0;
+      function L(ok, label, detail) {
+        out.push((ok ? '[OK]   ' : '[FAIL] ') + label + (detail ? '  -- ' + detail : ''));
+        if (ok) oks++; else fails++;
+      }
+
+      var d, w;
+      try { d = f.contentDocument; w = f.contentWindow; } catch (e) { d = null; }
+
+      if (!d || !d.getElementById('view')) {
+        L(false, 'Page de capture chargée', 'vue absente');
+      } else {
+        var v = w.getComputedStyle(d.getElementById('view'));
+        L(v.opacity === '1' && (v.animationName === 'none' || v.animationName === ''),
+          'Vue principale pleinement visible',
+          'opacite=' + v.opacity + ' animation=' + v.animationName);
+
+        var cells = d.querySelectorAll('.cell');
+        var faded = [], maxDelay = 0;
+        for (var i = 0; i < cells.length; i++) {
+          var cs = w.getComputedStyle(cells[i]);
+          if (parseFloat(cs.opacity) < 0.99) {
+            faded.push('#' + i + ':' + cs.opacity);
+          }
+          var dl = parseInt(cs.animationDelay, 10) || 0;
+          if (dl > maxDelay) maxDelay = dl;
+        }
+        L(faded.length === 0, 'Toutes les cases du calendrier sont opaques',
+          cells.length + ' cases, ' + maxDelay + ' ms de decalage, ' +
+          (faded.length ? faded.slice(0, 6).join(' ') : 'aucune en fondu'));
+
+        var stripes = d.querySelectorAll('.stripes .s');
+        var badS = 0;
+        for (var j = 0; j < stripes.length; j++) {
+          if (parseFloat(w.getComputedStyle(stripes[j]).opacity) < 0.99) badS++;
+        }
+        L(badS === 0, 'Toutes les bandes de poste sont opaques',
+          stripes.length + ' bandes, ' + badS + ' en fondu');
+
+        var banner = d.querySelector('.install-banner');
+        L(true, 'Banniere d installation', banner ? 'presente' : 'absente');
+      }
+
+      L((window.__errs || []).length === 0, 'Aucune erreur JS',
+        (window.__errs || []).join(' | '));
+
+      out.push('');
+      out.push((oks + fails) + ' mesures, ' + oks + ' reussies, ' + fails + ' en echec');
+      document.getElementById('out').textContent = out.join('\n');
+    }
+  </script>
+</body>
+</html>

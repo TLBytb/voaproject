@@ -1,0 +1,15 @@
+# Pages de capture régénérées à partir de index.html par tests\screenshots.ps1
+tests/shot-light.html
+tests/shot-dark.html
+
+# Fichiers de navigation / serveur locaux
+*.log
+
+# Système
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Éditeurs
+.vscode/
+.idea/

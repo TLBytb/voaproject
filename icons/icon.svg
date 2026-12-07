@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Planning Verrerie d'Albi">
+  <rect width="512" height="512" rx="112" fill="#FAF8F5"/>
+  <rect x="72" y="96" width="368" height="320" rx="28" fill="#FFFFFF" stroke="#E4DFD7" stroke-width="8"/>
+  <rect x="72" y="96" width="368" height="64" rx="28" fill="#2B2F36"/>
+  <rect x="72" y="136" width="368" height="24" fill="#2B2F36"/>
+  <circle cx="140" cy="128" r="14" fill="#FFD84D"/>
+  <circle cx="188" cy="128" r="14" fill="#FF8FB1"/>
+  <circle cx="236" cy="128" r="14" fill="#FF9B54"/>
+  <circle cx="284" cy="128" r="14" fill="#5B9DFF"/>
+  <circle cx="332" cy="128" r="14" fill="#4CC38A"/>
+
+  <g>
+    <rect x="104" y="196" width="64" height="64" rx="14" fill="#FFD84D"/>
+    <rect x="184" y="196" width="64" height="64" rx="14" fill="#E9E4DC"/>
+    <rect x="264" y="196" width="64" height="64" rx="14" fill="#FF9B54"/>
+    <rect x="344" y="196" width="64" height="64" rx="14" fill="#E9E4DC"/>
+
+    <rect x="104" y="276" width="64" height="64" rx="14" fill="#E9E4DC"/>
+    <rect x="184" y="276" width="64" height="64" rx="14" fill="#5B9DFF"/>
+    <rect x="264" y="276" width="64" height="64" rx="14" fill="#E9E4DC"/>
+    <rect x="344" y="276" width="64" height="64" rx="14" fill="#FF8FB1"/>
+
+    <rect x="104" y="356" width="64" height="44" rx="14" fill="#4CC38A"/>
+    <rect x="184" y="356" width="64" height="44" rx="14" fill="#E9E4DC"/>
+    <rect x="264" y="356" width="64" height="44" rx="14" fill="#E9E4DC"/>
+    <rect x="344" y="356" width="64" height="44" rx="14" fill="#FFD84D"/>
+  </g>
+</svg>

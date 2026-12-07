@@ -1,0 +1,6 @@
+# Projet web servi tel quel : on garde des LF partout, sur toutes les plateformes.
+* text=auto eol=lf
+
+# Binaire
+*.png binary
+*.ico binary
